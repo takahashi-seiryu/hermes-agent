@@ -43,7 +43,8 @@ import {
   normalizeRemoteBaseUrl,
   normalizeRemoteHeaders,
   normalizeSshConfig,
-  normAuthMode
+  normAuthMode,
+  registryScopeRemoteProfile
 } from './connection-config'
 import { matchingConnectionId, type StoredRoute } from './connection-route-identity'
 
@@ -959,7 +960,10 @@ export function buildAgentRoster(
       connectionKind: connection.kind,
       connectionLabel: connection.label,
       profile,
-      targetProfile: connection.remoteProfile || profile,
+      targetProfile:
+        connection.kind === 'ssh'
+          ? registryScopeRemoteProfile(connection.remoteProfile, profile) || 'default'
+          : connection.remoteProfile || profile,
       handle: agentHandle(profile, connection.label, (counts.get(profile) || 0) > 1),
       ...(profileMetadata ? { profileMetadata } : {})
     })

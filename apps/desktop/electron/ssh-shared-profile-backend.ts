@@ -27,7 +27,7 @@
  * profile's own SSH scope attaches as `--profile <p>`, bound to its own home.
  */
 
-import { normalizeSshConfig } from './connection-config'
+import { normalizeSshConfig, registryScopeRemoteProfile } from './connection-config'
 import type { RegistryConnection } from './connection-registry'
 import { isRemoteGatewayDescriptor } from './local-gateway'
 
@@ -56,7 +56,7 @@ export function managedSshConfig(source: RegistryConnection, profile: null | str
     port: source.port,
     keyPath: source.keyPath,
     remoteHermesPath: source.remoteHermesPath,
-    remoteProfile: source.remoteProfile || (profileKey === 'default' ? '' : profileKey)
+    remoteProfile: registryScopeRemoteProfile(source.remoteProfile, profile)
   })
 }
 

@@ -1,5 +1,7 @@
 import crypto from 'node:crypto'
 
+import { registryScopeRemoteProfile } from './connection-config'
+
 export interface ProfileRouteConfig {
   cloudOrg: string
   mode: 'cloud' | 'local' | 'remote' | 'ssh'
@@ -295,7 +297,8 @@ export function buildRegistryProfileRoutes({
       mode: 'remote',
       ...(source.id === primaryConnectionId ? { primary: true } : {}),
       profile,
-      targetProfile: source.kind === 'ssh' && source.remoteProfile ? normalizeProfile(source.remoteProfile) : profile
+      targetProfile:
+        source.kind === 'ssh' ? normalizeProfile(registryScopeRemoteProfile(source.remoteProfile, profile)) : profile
     })
   }
 

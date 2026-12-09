@@ -349,6 +349,17 @@ function resolveRemoteSshDashboardProfile(configuredRemoteProfile, poolOrProfile
   return requested
 }
 
+/** A registry SSH connection rooted at default can address each named scope.
+ *  Keep explicitly configured non-default aliases pinned to their target. */
+export function registryScopeRemoteProfile(configured: string | undefined, scope: string | null) {
+  const pinned = configured?.trim()
+  const profile = scope?.trim() || 'default'
+  if (pinned && pinned !== 'default') {
+    return pinned
+  }
+  return profile === 'default' ? pinned || '' : profile
+}
+
 // Coerce a remote auth mode to one of the two supported values ('token' default).
 function normAuthMode(mode): 'oauth' | 'token' {
   return mode === 'oauth' ? 'oauth' : 'token'
