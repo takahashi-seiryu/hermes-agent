@@ -32,6 +32,9 @@ def build_auth_parser(subparsers, *, cmd_auth: Callable) -> None:
         help="openai-codex only: sign in with the browser authorization-code (PKCE) flow on "
              "http://localhost:1455/auth/callback instead of the default device-code flow; falls back "
              "to device code when that port is busy (config: auth.codex_login_flow)")
+    auth_add.add_argument(
+        "--force-consent", action="store_true",
+        help="Force the OAuth consent prompt to issue a fresh refresh token")
     auth_add.add_argument("--timeout", type=float, help="OAuth/network timeout in seconds")
     auth_add.add_argument(
         "--insecure", action="store_true", help="Disable TLS verification for OAuth login")
@@ -53,8 +56,7 @@ def build_auth_parser(subparsers, *, cmd_auth: Callable) -> None:
     auth_priority.add_argument("provider", help="Provider id")
     auth_priority.add_argument("target", help="Credential index, entry id, or exact label")
     auth_priority.add_argument("priority", type=int, help="New priority; others are renumbered")
-    auth_rename = auth_subparsers.add_parser(
-        "rename", help="Rename a pooled credential's label")
+    auth_rename = auth_subparsers.add_parser("rename", help="Rename a pooled credential's label")
     auth_rename.add_argument("provider", help="Provider id")
     auth_rename.add_argument("target", help="Credential index, entry id, or exact current label")
     auth_rename.add_argument("new_label", help="New label: printable, not all digits, unique in the provider")
@@ -69,6 +71,11 @@ def build_auth_parser(subparsers, *, cmd_auth: Callable) -> None:
     auth_logout = auth_subparsers.add_parser(
         "logout", help="Log out a provider and clear stored auth state")
     auth_logout.add_argument("provider", help="Provider id")
+    auth_logout.add_argument("--sub", help="Target account subject ID (for multi-account providers)")
+    auth_disconnect = auth_subparsers.add_parser(
+        "disconnect", help="Revoke provider account access and clear local credentials")
+    auth_disconnect.add_argument("provider", help="Provider id")
+    auth_disconnect.add_argument("--sub", help="Target account subject ID (for multi-account providers)")
     auth_upgrade = auth_subparsers.add_parser(
         "upgrade", help="Sign in with a Nous account, keeping your connectors")
     auth_upgrade.add_argument(
